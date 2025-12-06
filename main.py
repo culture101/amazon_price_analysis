@@ -1,0 +1,99 @@
+#!/usr/bin/env python3
+
+import os
+import sys
+import subprocess
+from datetime import datetime
+
+def run_script(script_name, script_path):
+    
+    print(f"\n{'='*70}")
+    print(f"STEP: {script_name}")
+    print(f"{'='*70}\n")
+    
+    try:
+        result = subprocess.run([sys.executable, script_path], cwd='src')
+        if result.returncode != 0:
+            print(f"\nError running {script_name}")
+            return False
+        return True
+    except Exception as e:
+        print(f"Error: {str(e)}")
+        return False
+
+
+def main():
+    
+    print("\n" + "="*70)
+    print("AMAZON PRICE ANALYSIS PROJECT")
+    print("="*70)
+    print(f"\nStarted at: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n")
+    
+    scripts = [
+        ("Data Generation", "01_data_generation.py"),
+        ("Data Cleaning", "02_data_cleaning.py"),
+        ("Feature Engineering", "03_feature_engineering.py"),
+        ("Exploratory Data Analysis", "04_eda_analysis.py"),
+        ("K-Means Clustering", "05_clustering.py"),
+        ("Decision Tree Classification", "06_classification.py"),
+        ("Data Visualization", "07_visualization.py"),
+    ]
+    
+    successful = []
+    failed = []
+    
+    for script_name, script_file in scripts:
+        script_path = os.path.join('src', script_file)
+        
+        if not os.path.exists(script_path):
+            print(f"Warning: {script_path} not found. Skipping...")
+            failed.append(script_name)
+            continue
+        
+        if run_script(script_name, script_path):
+            successful.append(script_name)
+        else:
+            failed.append(script_name)
+    
+    print(f"\n\n{'='*70}")
+    print("PROJECT SUMMARY")
+    print(f"{'='*70}\n")
+    
+    print(f"Completed at: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n")
+    
+    print(f"Successful steps ({len(successful)}):")
+    for step in successful:
+        print(f"  ✓ {step}")
+    
+    if failed:
+        print(f"\nFailed steps ({len(failed)}):")
+        for step in failed:
+            print(f"  ✗ {step}")
+    
+    print(f"\n{'='*70}")
+    print("Output Files:")
+    print(f"{'='*70}")
+    
+    data_dir = 'data'
+    if os.path.exists(data_dir):
+        print(f"\nData files in '{data_dir}':")
+        for file in os.listdir(data_dir):
+            filepath = os.path.join(data_dir, file)
+            size = os.path.getsize(filepath) / 1024
+            print(f"  - {file} ({size:.1f} KB)")
+    
+    output_dir = 'outputs'
+    if os.path.exists(output_dir):
+        print(f"\nVisualizations in '{output_dir}':")
+        for file in os.listdir(output_dir):
+            filepath = os.path.join(output_dir, file)
+            size = os.path.getsize(filepath) / 1024
+            print(f"  - {file} ({size:.1f} KB)")
+    
+    print(f"\n{'='*70}")
+    print("PROJECT COMPLETE")
+    print(f"{'='*70}\n")
+
+
+if __name__ == "__main__":
+    main()
